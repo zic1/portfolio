@@ -7,7 +7,7 @@
  */
 
 export type Status = 'online' | 'idle' | 'dnd' | 'offline'
-export type IconName = 'github' | 'discord' | 'instagram' | 'telegram' | 'tiktok' | 'x' | 'mail' | 'link'
+export type IconName = 'github' | 'discord' | 'instagram' | 'telegram' | 'tiktok' | 'x' | 'mail' | 'link' | 'pen'
 
 export interface Social {
   label: string
@@ -26,6 +26,15 @@ export const config = {
    *  - { type: 'scene' }                       built-in animated manga-style summer field
    */
   wallpaper: { type: 'video', src: 'media/bg.mp4' } as { type: 'scene' } | { type: 'video' | 'image'; src: string },
+
+  /**
+   * Guestbook. Paste your Cloudflare worker address here after deploying it (see guestbook/README.md),
+   * e.g. 'https://guestbook.yourname.workers.dev'. Empty = no guestbook button on the live site.
+   * The dev server uses the local test server (npm run dev in guestbook/) automatically.
+   */
+  guestbook: {
+    url: '',
+  },
 
   /** Your clock. Shown on the card ("1:22 am for me") and used for night mode. */
   time: {

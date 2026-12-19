@@ -861,3 +861,312 @@ html.has-blur-cursor * {
 .is-night .avatar:not(.avatar-gen) {
   box-shadow: 0 0 0 4px #000, 0 0 0 5px rgba(215, 215, 195, 0.14), 0 10px 26px rgba(215, 215, 195, 0.24);
 }
+
+/* ── lyrics under the song ─────────────────────────────── */
+
+.lyrics {
+  margin-top: 10px;
+  padding: 0 4px;
+  text-align: center;
+  min-height: 38px;
+}
+.lyrics p {
+  margin: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.lyric-now {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  color: rgba(16, 17, 22, 0.86);
+  animation: lyric-in 0.45s var(--ease) both;
+}
+.lyric-next {
+  font-size: 11.5px;
+  line-height: 1.45;
+  color: rgba(16, 17, 22, 0.36);
+  animation: lyric-next-in 0.45s var(--ease) both;
+}
+.lyrics .emoji {
+  width: 1.1em;
+  height: 1.1em;
+}
+@keyframes lyric-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(3px);
+  }
+}
+@keyframes lyric-next-in {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lyric-now,
+  .lyric-next {
+    animation: none;
+  }
+}
+
+/* ── guestbook ─────────────────────────────────────────── */
+
+button.social {
+  font: inherit;
+  cursor: pointer;
+  padding: 0;
+}
+.social.is-on {
+  background: var(--ink);
+  border-color: var(--ink);
+  color: #fff;
+}
+
+/* desktop: slides out to the left of the card */
+.guestbook {
+  --gap: 14px;
+  position: absolute;
+  z-index: 11;
+  right: calc(clamp(16px, 2.6vw, 40px) + min(400px, calc(100vw - 32px)) + var(--gap));
+  bottom: clamp(16px, 2.6vw, 40px);
+  width: 320px;
+  max-height: min(560px, calc(100vh - 2 * clamp(16px, 2.6vw, 40px)));
+  display: flex;
+  flex-direction: column;
+  border-radius: 24px;
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 0 0 1px rgba(40, 40, 60, 0.06), 0 22px 64px rgba(30, 30, 50, 0.3), 0 4px 14px rgba(30, 30, 50, 0.14);
+  opacity: 0;
+  translate: 24px 0;
+  scale: 0.98;
+  pointer-events: none;
+  transition: opacity 0.3s ease, translate 0.45s var(--ease), scale 0.45s var(--ease);
+}
+.guestbook.is-open {
+  opacity: 1;
+  translate: 0 0;
+  scale: 1;
+  pointer-events: auto;
+}
+
+.gb-head {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 16px 16px 10px 20px;
+}
+.gb-head h2 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 650;
+  letter-spacing: -0.01em;
+}
+.gb-count {
+  font-family: var(--mono);
+  font-size: 11px;
+  padding: 1px 7px;
+  border-radius: 99px;
+  background: rgba(16, 17, 22, 0.06);
+  color: rgba(16, 17, 22, 0.55);
+}
+.gb-close {
+  margin-left: auto;
+  width: 28px;
+  height: 28px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: rgba(16, 17, 22, 0.5);
+  font-size: 20px;
+  line-height: 1;
+  cursor: pointer;
+}
+.gb-close:hover,
+.gb-close:focus-visible {
+  background: rgba(16, 17, 22, 0.06);
+  color: var(--ink);
+  outline: none;
+}
+
+.gb-form {
+  display: grid;
+  gap: 8px;
+  padding: 0 16px 14px;
+  border-bottom: 1px solid rgba(16, 17, 22, 0.08);
+}
+.gb-name,
+.gb-form textarea {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-size: 13px;
+  color: var(--ink);
+  border: 1px solid rgba(16, 17, 22, 0.14);
+  border-radius: 12px;
+  background: rgba(16, 17, 22, 0.02);
+  padding: 9px 12px;
+  outline: none;
+  transition: border-color 0.2s, background 0.2s;
+}
+.gb-name {
+  font-size: 12.5px;
+  padding: 7px 12px;
+}
+.gb-form textarea {
+  resize: none;
+  padding-right: 38px;
+  line-height: 1.4;
+}
+.gb-name:focus,
+.gb-form textarea:focus {
+  border-color: rgba(16, 17, 22, 0.36);
+  background: #fff;
+}
+.gb-name::placeholder,
+.gb-form textarea::placeholder {
+  color: rgba(16, 17, 22, 0.38);
+}
+.gb-text-wrap {
+  position: relative;
+}
+.gb-left {
+  position: absolute;
+  right: 10px;
+  bottom: 9px;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: rgba(16, 17, 22, 0.32);
+}
+.gb-left.is-low {
+  color: #d9534f;
+}
+.gb-trap {
+  position: absolute;
+  left: -9999px;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+.gb-send-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.gb-note {
+  font-size: 11.5px;
+  color: #d9534f;
+  animation: lyric-next-in 0.3s var(--ease) both;
+}
+.gb-note.ok {
+  color: rgba(16, 17, 22, 0.55);
+}
+.gb-send {
+  margin-left: auto;
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 7px 16px;
+  border: 0;
+  border-radius: 99px;
+  background: var(--ink);
+  color: #fff;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+}
+.gb-send:hover:not(:disabled) {
+  transform: translateY(-1px);
+}
+.gb-send:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+
+.gb-list {
+  list-style: none;
+  margin: 0;
+  padding: 6px 8px 10px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  flex: 1;
+  min-height: 80px;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(16, 17, 22, 0.15) transparent;
+}
+.gb-list li {
+  padding: 9px 12px;
+  border-radius: 12px;
+  text-align: left;
+}
+.gb-list li + li {
+  border-top: 1px solid rgba(16, 17, 22, 0.05);
+}
+.gb-list li.is-fresh {
+  animation: gb-fresh 1.6s ease-out;
+}
+.gb-meta {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  margin: 0 0 2px;
+  font-size: 12px;
+}
+.gb-meta b {
+  font-weight: 600;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.gb-meta span {
+  margin-left: auto;
+  flex-shrink: 0;
+  font-family: var(--mono);
+  font-size: 10.5px;
+  color: rgba(16, 17, 22, 0.38);
+}
+.gb-msg {
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.4;
+  color: rgba(16, 17, 22, 0.78);
+  overflow-wrap: anywhere;
+}
+.gb-list .emoji {
+  width: 1.15em;
+  height: 1.15em;
+}
+.gb-list li.gb-empty {
+  padding: 22px 12px;
+  text-align: center;
+  font-size: 12.5px;
+  color: rgba(16, 17, 22, 0.42);
+}
+@keyframes gb-fresh {
+  from {
+    background: rgba(16, 17, 22, 0.07);
+  }
+}
+
+/* phones / narrow windows: a sheet over the card instead */
+@media (max-width: 860px) {
+  .guestbook {
+    left: 16px;
+    right: 16px;
+    width: auto;
+    bottom: 16px;
+    max-height: min(560px, calc(100vh - 32px));
+    translate: 0 24px;
+    z-index: 12;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .guestbook {
+    transition: opacity 0.2s;
+    translate: 0 0;
+    scale: 1;
+  }
+}

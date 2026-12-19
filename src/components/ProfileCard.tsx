@@ -5,6 +5,7 @@ import { Icon } from './Icons'
 import { Emoji, EmojiText } from './Emoji'
 import { Typewriter } from './Typewriter'
 import { CardDrops } from './CardDrops'
+import { Lyrics } from './Lyrics'
 import { timeEmoji, useLocalTime } from '../clock'
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
@@ -62,7 +63,7 @@ async function copyText(text: string) {
 
 const hideOnError = (e: React.SyntheticEvent<HTMLImageElement>) => (e.currentTarget.style.display = 'none')
 
-export function ProfileCard({ entered }: { entered: boolean }) {
+export function ProfileCard({ entered, onGuestbook, guestbookOpen }: { entered: boolean; onGuestbook?: () => void; guestbookOpen?: boolean }) {
   const ref = useRef<HTMLElement>(null)
   const { profile, socials, discord } = config
   const live = useLanyard(discord.id)
@@ -189,6 +190,11 @@ export function ProfileCard({ entered }: { entered: boolean }) {
                 </a>
               )
             ))}
+            {onGuestbook && (
+              <button type="button" className={`social${guestbookOpen ? ' is-on' : ''}`} onClick={onGuestbook} aria-label="Guestbook" aria-expanded={guestbookOpen} title="sign my guestbook">
+                <Icon name="pen" />
+              </button>
+            )}
           </nav>
         )}
 
@@ -278,6 +284,7 @@ function ConfigRow() {
 function LiveListenRow({ s }: { s: LiveListen & { pos: number } }) {
   const pct = s.duration ? Math.min(100, (s.pos / s.duration) * 100) : 0
   return (
+    <>
     <a className="activity" href={s.url || undefined} target="_blank" rel="noopener">
       {s.artwork ? (
         <img className="activity-img" src={s.artwork} alt="" />
@@ -304,5 +311,7 @@ function LiveListenRow({ s }: { s: LiveListen & { pos: number } }) {
         </span>
       </span>
     </a>
+    <Lyrics song={s} />
+    </>
   )
 }

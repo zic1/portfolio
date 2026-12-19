@@ -1,6 +1,7 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState, useCallback } from 'react'
 import { config } from './config'
 import { isNight, useLocalTime } from './clock'
+import { Guestbook, GUESTBOOK_URL } from './components/Guestbook'
 import { Gate } from './components/Gate'
 import { Wallpaper } from './components/Wallpaper'
 import { ProfileCard } from './components/ProfileCard'
@@ -12,6 +13,8 @@ const finePointer = matchMedia('(pointer: fine)').matches
 
 export function App() {
   const [entered, setEntered] = useState(false)
+  const [guestbook, setGuestbook] = useState(false)
+  const closeGuestbook = useCallback(() => setGuestbook(false), [])
   const stageRef = useRef<HTMLElement>(null)
   const night = isNight(useLocalTime().hour)
 
@@ -50,8 +53,9 @@ export function App() {
       <Wallpaper />
       {config.effects.rain && !calm && <Rain />}
       <div className="card-wrap">
-        <ProfileCard entered={entered} />
+        <ProfileCard entered={entered} onGuestbook={GUESTBOOK_URL ? () => setGuestbook((o) => !o) : undefined} guestbookOpen={guestbook} />
       </div>
+      {GUESTBOOK_URL && <Guestbook open={guestbook} onClose={closeGuestbook} />}
       {!entered && <Gate onEnter={enter} />}
       {config.effects.cursorBlur && finePointer && !calm && <BlurCursor />}
     </main>
