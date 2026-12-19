@@ -1,16 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
 import { config } from './config'
-import { asset } from './asset'
+import { isNight, useLocalTime } from './clock'
 import { Gate } from './components/Gate'
 import { Wallpaper } from './components/Wallpaper'
 import { ProfileCard } from './components/ProfileCard'
-import { MusicChip } from './components/MusicChip'
-import { Lyrics } from './components/Lyrics'
+import { Rain } from './components/Rain'
+import { BlurCursor } from './components/BlurCursor'
+
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
+const finePointer = matchMedia('(pointer: fine)').matches
 
 export function App() {
   const [entered, setEntered] = useState(false)
-  const audioRef = useRef<HTMLAudioElement>(null)
   const stageRef = useRef<HTMLElement>(null)
+  const night = isNight(useLocalTime().hour)
 
   // Gentle parallax: the scene drifts against the pointer.
   useEffect(() => {
@@ -39,28 +42,18 @@ export function App() {
 
   const enter = () => {
     setEntered(true)
-    const a = audioRef.current
-    if (a) {
-      a.volume = config.music.volume
-      a.play().catch(() => {})
-    }
   }
 
   return (
-    <main className={`stage${entered ? ' is-in' : ''}`} ref={stageRef}>
+    <main className={`stage${entered ? ' is-in' : ''}${night ? ' is-night' : ''}`} ref={stageRef}>
       <h1 className="sr">{config.profile.displayName}</h1>
       <Wallpaper />
-      <Lyrics audio={audioRef} />
+      {config.effects.rain && !calm && <Rain />}
       <div className="card-wrap">
-        <ProfileCard />
+        <ProfileCard entered={entered} />
       </div>
-      {config.music.src && (
-        <>
-          <audio ref={audioRef} src={asset(config.music.src)} loop preload="auto" />
-          <MusicChip audio={audioRef} />
-        </>
-      )}
       {!entered && <Gate onEnter={enter} />}
+      {config.effects.cursorBlur && finePointer && !calm && <BlurCursor />}
     </main>
   )
 }

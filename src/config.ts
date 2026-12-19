@@ -16,7 +16,7 @@ export interface Social {
 }
 
 export const config = {
-  /** Text on the splash screen. Clicking it unlocks audio (browsers need a click first). */
+  /** Text on the splash screen. */
   enterText: 'click to enter',
 
   /**
@@ -27,18 +27,67 @@ export const config = {
    */
   wallpaper: { type: 'video', src: 'media/bg.mp4' } as { type: 'scene' } | { type: 'video' | 'image'; src: string },
 
+  /** Your clock. Shown on the card ("1:22 am for me") and used for night mode. */
+  time: {
+    /** IANA timezone name. Read from this computer's clock. */
+    timezone: 'Europe/Stockholm',
+    /** true: "1:22 am", false: "01:22" */
+    hour12: true,
+  },
+
+  /**
+   * Night mode: between these hours (your time) the whole page inverts to dark,
+   * banner and video included. Photos (avatar, song covers, emoji) stay normal.
+   * mode: 'auto' follows your clock, 'always' / 'never' force it.
+   * Preview any time by adding ?night or ?day to the address.
+   */
+  night: {
+    mode: 'auto' as 'auto' | 'always' | 'never',
+    from: 22, // 10 pm
+    to: 6, // 6 am
+  },
+
+  /** Visual extras. Both switch themselves off for people who ask their system for reduced motion. */
+  effects: {
+    /** Rain falling over the background (behind the card). */
+    rain: true,
+    /** How heavy: 0.5 drizzle, 1 normal, 2 downpour. */
+    rainAmount: 1,
+    /** Custom cursor with a motion-blur trail (mouse/trackpad only, not touch). */
+    cursorBlur: true,
+  },
+
+  /**
+   * Live Discord sync. When Lanyard tracks this ID, the card mirrors your Discord:
+   * display name, username, avatar, avatar frame (decoration), server tag, public badges,
+   * online/idle/dnd/offline status, custom status, and what you're playing or listening to.
+   * Needs you to be in Lanyard's server: https://discord.gg/lanyard (just join, nothing else).
+   * Anything Discord doesn't provide (or everything, before you join) falls back to `profile` below.
+   */
+  discord: {
+    id: '1571294342319054900',
+    /** Use your Discord avatar instead of profile.avatar when live. */
+    useDiscordAvatar: true,
+    /** Show what you're playing / listening to on Discord (games, Spotify). */
+    showActivity: false,
+    /** Show your Discord custom status (the text + emoji). */
+    showCustomStatus: true,
+  },
+
+  /** Fallback values (and the parts Discord doesn't expose: bio, banner, tags). */
   profile: {
     displayName: 'zic',
     username: 'zic1',
-    /** Shown under the handle. Keep it to a line. */
-    bio: 'building things, breaking things, shipping some of them.',
+    /**
+     * Shown under the handle. Discord doesn't share your About Me, so set it here,
+     * or live from the Tampermonkey menu ("Set site bio"), which wins over this. '' hides it.
+     */
+    bio: '',
     status: 'online' as Status,
     /** Leave '' to use a generated avatar. TODO(you): e.g. 'media/avatar.png' */
     avatar: 'media/avatar.jpg',
     /** Leave '' for a soft gradient banner. TODO(you): e.g. 'media/banner.gif' */
-    banner: '',
-    /** Small tags beside the name (short words or emoji). */
-    badges: ['dev', 'sec'],
+    banner: 'media/banner.jpg',
   },
 
   /** The "currently" row at the bottom of the card. Set to null to hide it. */
@@ -62,16 +111,4 @@ export const config = {
     // { label: 'Email', href: 'mailto:you@example.com', icon: 'mail' },
   ] as Social[],
 
-  /**
-   * Background music + optional synced lyrics. Leave src '' to hide the player.
-   * TODO(you): put a song you have the rights to use in public/music/ and set src.
-   * lyrics: an .lrc file ("[mm:ss.xx] line" per line) shown big in the centre, in time.
-   */
-  music: {
-    src: '', // e.g. 'music/song.mp3'
-    cover: '', // e.g. 'music/cover.jpg'
-    title: '',
-    lyrics: '', // e.g. 'music/song.lrc'
-    volume: 0.5,
-  },
 }
