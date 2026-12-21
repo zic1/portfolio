@@ -5,6 +5,7 @@ import { Icon } from './Icons'
 import { Emoji, EmojiText } from './Emoji'
 import { Typewriter } from './Typewriter'
 import { CardDrops } from './CardDrops'
+import { TipSheet } from './TipJar'
 import { Lyrics } from './Lyrics'
 import { timeEmoji, useLocalTime } from '../clock'
 
@@ -63,7 +64,7 @@ async function copyText(text: string) {
 
 const hideOnError = (e: React.SyntheticEvent<HTMLImageElement>) => (e.currentTarget.style.display = 'none')
 
-export function ProfileCard({ entered, onGuestbook, guestbookOpen }: { entered: boolean; onGuestbook?: () => void; guestbookOpen?: boolean }) {
+export function ProfileCard({ entered }: { entered: boolean }) {
   const ref = useRef<HTMLElement>(null)
   const { profile, socials, discord } = config
   const live = useLanyard(discord.id)
@@ -87,6 +88,7 @@ export function ProfileCard({ entered, onGuestbook, guestbookOpen }: { entered: 
   const now = useNow(!!(spotify || game?.timestamps?.start || hasListen || seen))
   const clockNow = useLocalTime()
   const [copied, setCopied] = useState(false)
+  const [tipOpen, setTipOpen] = useState(false)
   const copyDiscord = (e: React.MouseEvent) => {
     e.preventDefault()
     copyText(username).then(() => {
@@ -190,9 +192,9 @@ export function ProfileCard({ entered, onGuestbook, guestbookOpen }: { entered: 
                 </a>
               )
             ))}
-            {onGuestbook && (
-              <button type="button" className={`social${guestbookOpen ? ' is-on' : ''}`} onClick={onGuestbook} aria-label="Guestbook" aria-expanded={guestbookOpen} title="sign my guestbook">
-                <Icon name="pen" />
+            {config.tips.length > 0 && (
+              <button type="button" className={`social${tipOpen ? ' is-on' : ''}`} onClick={() => setTipOpen((o) => !o)} aria-label="Tip jar" aria-expanded={tipOpen} title="tip jar">
+                <Icon name="wallet" />
               </button>
             )}
           </nav>
@@ -208,6 +210,7 @@ export function ProfileCard({ entered, onGuestbook, guestbookOpen }: { entered: 
           config.activity && <ConfigRow />
         )}
       </div>
+      {config.tips.length > 0 && <TipSheet open={tipOpen} onClose={() => setTipOpen(false)} />}
     </article>
   )
 }

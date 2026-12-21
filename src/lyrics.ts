@@ -73,6 +73,12 @@ function matches(r: LrclibTrack, artist: string, duration: number) {
 export async function findLyrics(song: Pick<LiveListen, 'title' | 'artist' | 'url' | 'duration'>): Promise<LyricLine[] | null> {
   // 1. your own file
   const local = localLyricsName(song.url)
+  // the wallpaper build carries its .lrc files inline (it can't fetch from disk)
+  const inline = local ? (window as { __LYRICS__?: Record<string, string> }).__LYRICS__?.[local] : undefined
+  if (inline) {
+    const lines = parseLrc(inline)
+    if (lines.length) return lines
+  }
   if (local) {
     const res = await fetch(asset(`lyrics/${local}`)).catch(() => null)
     if (res?.ok && !(res.headers.get('content-type') || '').includes('html')) {

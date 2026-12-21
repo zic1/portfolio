@@ -1,8 +1,8 @@
-import { useEffect, useRef, useState, useCallback } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { config } from './config'
 import { isNight, useLocalTime } from './clock'
-import { Guestbook, GUESTBOOK_URL } from './components/Guestbook'
 import { Gate } from './components/Gate'
+import { ProjectStack } from './components/ProjectStack'
 import { Wallpaper } from './components/Wallpaper'
 import { ProfileCard } from './components/ProfileCard'
 import { Rain } from './components/Rain'
@@ -10,11 +10,12 @@ import { BlurCursor } from './components/BlurCursor'
 
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches
 const finePointer = matchMedia('(pointer: fine)').matches
+/** ?wallpaper: for use as a desktop wallpaper (Wallpaper Engine / Lively). No gate, nothing to click. */
+const wallpaperMode = import.meta.env.MODE === 'wallpaper' || new URLSearchParams(location.search).has('wallpaper')
 
 export function App() {
-  const [entered, setEntered] = useState(false)
-  const [guestbook, setGuestbook] = useState(false)
-  const closeGuestbook = useCallback(() => setGuestbook(false), [])
+  const [entered, setEntered] = useState(wallpaperMode)
+  const hasProjects = config.projects.length > 0 && !wallpaperMode
   const stageRef = useRef<HTMLElement>(null)
   const night = isNight(useLocalTime().hour)
 
@@ -53,11 +54,11 @@ export function App() {
       <Wallpaper />
       {config.effects.rain && !calm && <Rain />}
       <div className="card-wrap">
-        <ProfileCard entered={entered} onGuestbook={GUESTBOOK_URL ? () => setGuestbook((o) => !o) : undefined} guestbookOpen={guestbook} />
+        <ProfileCard entered={entered} />
+        {hasProjects && <ProjectStack />}
       </div>
-      {GUESTBOOK_URL && <Guestbook open={guestbook} onClose={closeGuestbook} />}
       {!entered && <Gate onEnter={enter} />}
-      {config.effects.cursorBlur && finePointer && !calm && <BlurCursor />}
+      {config.effects.cursorBlur && finePointer && !wallpaperMode && !calm && <BlurCursor />}
     </main>
   )
 }

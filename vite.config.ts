@@ -45,13 +45,67 @@ function lyricsSaver(): Plugin {
   }
 }
 
+/**
+ * `npm run build:wallpaper`: a copy of the site for Wallpaper Engine, which opens it from disk (file://).
+ * Pages opened from a file can't load module scripts or fetch() local files, so the code and CSS are
+ * put inside index.html as a plain <script>/<style>, and public/lyrics/*.lrc go in as window.__LYRICS__.
+ */
+function wallpaperHtml(): Plugin {
+  const lyricsDir = fileURLToPath(new URL('./public/lyrics', import.meta.url))
+  return {
+    name: 'wallpaper-html',
+    apply: 'build',
+    enforce: 'post',
+    generateBundle(_, bundle) {
+      const html = Object.values(bundle).find((f) => f.type === 'asset' && f.fileName === 'index.html')
+      if (!html || html.type !== 'asset') return
+      let page = String(html.source)
+      let js = ''
+      let css = ''
+      for (const [name, f] of Object.entries(bundle)) {
+        if (f.type === 'chunk') js += f.code
+        else if (name.endsWith('.css')) css += String(f.source)
+        else continue
+        delete bundle[name]
+      }
+      const lyrics: Record<string, string> = {}
+      if (fs.existsSync(lyricsDir)) {
+        for (const n of fs.readdirSync(lyricsDir)) if (n.endsWith('.lrc')) lyrics[n] = fs.readFileSync(path.join(lyricsDir, n), 'utf8')
+      }
+      const safe = (s: string) => s.replace(/<\/(script|style)/gi, '<\\/$1')
+      page = page
+        .replace(/<script type="module"[^>]*><\/script>\s*/g, '')
+        .replace(/<link rel="stylesheet"[^>]*href="\.\/assets\/[^"]+\.css"[^>]*>\s*/g, '')
+        .replace(/<link rel="modulepreload"[^>]*>\s*/g, '')
+        .replace('</head>', () => `<style>${safe(css)}</style>\n</head>`)
+        .replace('</body>', () => `<script>window.__LYRICS__=${JSON.stringify(lyrics).replace(/</g, '\\u003c')}</script>\n<script>${safe(js)}</script>\n</body>`)
+      html.source = page
+    },
+  }
+}
+
 // GitHub Pages serves a project site at https://<user>.github.io/<repo>/.
 // Relative base ('./') works for both a project site and a custom domain,
 // because the site is a single page and never relies on the path.
-export default defineConfig({
-  base: './',
-  plugins: [react(), lyricsSaver()],
-  build: {
-    target: 'es2020',
-  },
-})
+export default defineConfig(({ mode }) =>
+  mode === 'wallpaper'
+    ? {
+        base: './',
+        plugins: [react(), wallpaperHtml()],
+        build: {
+          target: 'es2020',
+          outDir: 'wallpaper',
+          emptyOutDir: true,
+          modulePreload: false,
+          cssCodeSplit: false,
+          rollupOptions: { output: { format: 'iife' } },
+        },
+      }
+    : {
+        base: './',
+        plugins: [react(), lyricsSaver()],
+        build: {
+          target: 'es2020',
+        },
+      },
+)

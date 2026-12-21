@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         SoundCloud → portfolio "now playing"
 // @namespace    zic1-portfolio
-// @version      1.2.0
+// @version      1.3.0
 // @description  Feeds your site: what you're playing on soundcloud.com, and when you were last online (only while Discord shows you online). Nothing is shown on Discord.
 // @match        *://*/*
 // @noframes
@@ -9,8 +9,9 @@
 // @grant        GM_getValue
 // @grant        GM_setValue
 // @grant        GM_registerMenuCommand
+// @grant        unsafeWindow
 // @connect      api.lanyard.rest
-// @run-at       document-idle
+// @run-at       document-start
 // ==/UserScript==
 
 /*
@@ -84,6 +85,51 @@
 
   const q = (s) => document.querySelector(s)
 
+  /*
+   * Exact position. The player bar only says whole seconds (rounded down), which made lyrics run up to
+   * a second late. So: catch SoundCloud's own <audio> elements as they start playing (this is why the
+   * script now runs at document-start, before SoundCloud's code) and read their currentTime.
+   */
+  const W = typeof unsafeWindow !== 'undefined' ? unsafeWindow : window
+  const players = new Set()
+  try {
+    const proto = W.HTMLMediaElement.prototype
+    const realPlay = proto.play
+    const hooked = function () {
+      players.add(this)
+      return realPlay.apply(this, arguments)
+    }
+    // Firefox keeps page and script apart; exportFunction hands the function over properly there.
+    proto.play = typeof exportFunction === 'function' ? exportFunction(hooked, W) : hooked
+  } catch (e) {
+    console.warn('[now playing] could not hook the audio player, using the bar instead', e)
+  }
+
+  /** currentTime of the playing <audio>, if it agrees with the bar (so it's the right one). */
+  function audioPosition(barPos) {
+    let best = null
+    for (const el of players) {
+      if (!el.isConnected && el.paused && !el.currentTime) continue
+      if (Math.abs(el.currentTime - barPos) > 2.5) continue
+      if (!best || (!el.paused && best.paused)) best = el
+    }
+    return best ? best.currentTime : null
+  }
+
+  // Backup if the hook didn't work: note the moment the bar's whole second ticks over,
+  // and count from there (good to about a quarter of a second).
+  let anchor = null
+  let prevBar = -1
+  function barPosition(barPos, playing) {
+    const now = Date.now()
+    if (barPos !== prevBar) {
+      anchor = { pos: barPos, at: now }
+      prevBar = barPos
+    }
+    if (!playing || !anchor) return barPos
+    return Math.min(barPos + 0.99, anchor.pos + (now - anchor.at) / 1000)
+  }
+
   /** Read the bottom player bar. Falls back to the Media Session metadata SoundCloud sets. */
   function read() {
     const link = q('.playbackSoundBadge__titleLink')
@@ -95,13 +141,17 @@
       (md && md.artwork && md.artwork.length && md.artwork[0].src) ||
       ((q('.playbackSoundBadge span.sc-artwork') || {}).style || {}).backgroundImage?.replace(/^url\("?|"?\)$/g, '').replace('-t50x50.', '-t500x500.') ||
       ''
+    const playing = !!(btn && btn.classList.contains('playing')) || navigator.mediaSession?.playbackState === 'playing'
+    const barPos = bar ? Number(bar.getAttribute('aria-valuenow')) || 0 : 0
+    const exact = audioPosition(barPos)
+    const position = exact != null ? exact : barPosition(barPos, playing)
     return {
       title: (link && link.getAttribute('title')) || (md && md.title) || '',
       artist: (q('.playbackSoundBadge__lightLink') || {}).title || (md && md.artist) || '',
       url: link ? new URL(link.getAttribute('href'), location.origin).href.split('?')[0] : '',
       artwork: art,
-      playing: !!(btn && btn.classList.contains('playing')) || navigator.mediaSession?.playbackState === 'playing',
-      position: bar ? Number(bar.getAttribute('aria-valuenow')) || 0 : 0,
+      playing,
+      position: Math.round(position * 100) / 100,
       duration: bar ? Number(bar.getAttribute('aria-valuemax')) || 0 : 0,
     }
   }
@@ -140,13 +190,14 @@
     const playChanged = s.playing !== last.playing
     // Where we'd expect the song to be if nothing happened since the last send:
     const expected = last.position + (last.playing ? (Date.now() - last.at) / 1000 : 0)
-    const seeked = Math.abs(s.position - expected) > 3
+    // positions are exact now, so a smaller jump already counts (fixes drift, e.g. after buffering)
+    const seeked = Math.abs(s.position - expected) > 1.5
     const heartbeat = s.playing && Date.now() - lastSentAt > HEARTBEAT_MS
     if (trackChanged || playChanged || seeked || heartbeat) send(s)
   }
 
   // Checking the page is local and free; requests only go out when something changes.
-  setInterval(tick, 500)
+  setInterval(tick, 250)
   addEventListener('pagehide', () => {
     const s = read()
     if (s && s.playing) send({ ...s, playing: false })

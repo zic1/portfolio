@@ -7,7 +7,7 @@
  */
 
 export type Status = 'online' | 'idle' | 'dnd' | 'offline'
-export type IconName = 'github' | 'discord' | 'instagram' | 'telegram' | 'tiktok' | 'x' | 'mail' | 'link' | 'pen'
+export type IconName = 'github' | 'discord' | 'instagram' | 'telegram' | 'tiktok' | 'x' | 'mail' | 'link' | 'pen' | 'folder' | 'star' | 'wallet'
 
 export interface Social {
   label: string
@@ -26,15 +26,6 @@ export const config = {
    *  - { type: 'scene' }                       built-in animated manga-style summer field
    */
   wallpaper: { type: 'video', src: 'media/bg.mp4' } as { type: 'scene' } | { type: 'video' | 'image'; src: string },
-
-  /**
-   * Guestbook. Paste your Cloudflare worker address here after deploying it (see guestbook/README.md),
-   * e.g. 'https://guestbook.yourname.workers.dev'. Empty = no guestbook button on the live site.
-   * The dev server uses the local test server (npm run dev in guestbook/) automatically.
-   */
-  guestbook: {
-    url: '',
-  },
 
   /** Your clock. Shown on the card ("1:22 am for me") and used for night mode. */
   time: {
@@ -120,4 +111,66 @@ export const config = {
     // { label: 'Email', href: 'mailto:you@example.com', icon: 'mail' },
   ] as Social[],
 
+  /**
+   * Tip jar: a wallet button on the card that shows your address with a QR code and a copy button.
+   * Public address only, never your seed phrase or private key. Empty list = no button.
+   * Several coins show as tabs.
+   */
+  tips: [
+    // most used worldwide first
+    { coin: 'BTC', address: 'bc1qwf39a5vfgt7l2xkfalukvcqtnpjx5pjytcp775', network: 'bitcoin network' },
+    { coin: 'ETH', address: '0x3D692f98Fc205808Ae8d9E90853377fd3F71895E', network: 'ethereum network' },
+    { coin: 'USDT', address: '0x3D692f98Fc205808Ae8d9E90853377fd3F71895E', network: 'ERC-20 on ethereum only' },
+    { coin: 'SOL', address: 'GaUkuN73ow4CBZHBWCMGxAPuNi1SpCvf7Bytrf2S6izC', network: 'solana network' },
+    { coin: 'LTC', address: 'Ld6C7Pb2aSGi3FqF4JT7A6euWSwEcEBFQS', network: 'litecoin network' },
+  ] as Wallet[],
+
+  /**
+   * Projects, as cards fanned out behind your profile card (first = on top). Up to 5 show. Empty list = none.
+   *  - repo: 'owner/name' on GitHub. Shows live stars and when you last pushed. Optional.
+   *  - href: where clicking goes. Defaults to the repo page.
+   *  - emoji: the little picture on the left.
+ *  - note: small label instead of the open button, e.g. for a private repo (then leave out repo/href).
+   */
+  projects: [
+    {
+      title: 'this website',
+      description: 'a profile card that follows my discord live, shows what im playing on soundcloud, and goes dark at night',
+      emoji: '🪪',
+      tags: ['react', 'vite', 'lanyard'],
+      repo: 'zic1/portfolio',
+    },
+    {
+      title: 'relay',
+      description: 'desktop ai coding app that works with any model: claude, gpt, gemini, local ollama. editor, terminals, agents that ask before they touch anything',
+      emoji: '🛰️',
+      tags: ['rust', 'tauri', 'react'],
+      repo: 'zic1/relay',
+    },
+    {
+      title: 'FramR',
+      description: 'ai photography assistant for android. pick a photo, get a score with what works and what to fix. live camera guidance next',
+      emoji: '📸',
+      tags: ['react native', 'expo', 'supabase'],
+      note: 'private · wip',
+    },
+  ] as Project[],
+}
+
+export interface Wallet {
+  /** Short name shown on the tab, e.g. 'ETH', 'SOL', 'BTC'. */
+  coin: string
+  address: string
+  /** Optional, e.g. 'ethereum, base or arbitrum', shown under the address so people send it on the right chain. */
+  network?: string
+}
+
+export interface Project {
+  title: string
+  description: string
+  emoji?: string
+  tags?: string[]
+  repo?: string
+  href?: string
+  note?: string
 }

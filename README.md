@@ -18,3 +18,11 @@ change stuff in `src/config.ts`
 install the tampermonkey script in `tools/`, then set ur lanyard api key from the tampermonkey menu. dont put the key in the code
 
 made w react + vite
+
+## as a wallpaper (wallpaper engine)
+
+```sh
+npm run build:wallpaper
+```
+
+then in wallpaper engine: wallpaper editor -> create wallpaper -> pick `wallpaper/index.html`. its the same page but no "click to enter", runs from the files. rebuild + recreate it when u change stuff
